@@ -3,12 +3,12 @@
     <channel>
         <title>GraffitiMac</title>
         <item>
-            <title>1.0.4</title>
-            <pubDate>Sun, 09 Aug 2026 08:30:08 -0500</pubDate>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
+            <title>1.0.5</title>
+            <pubDate>Sun, 09 Aug 2026 09:46:52 -0500</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>1.0.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/ttscoff/graffitimoe/releases/download/mac-v1.0.4/GraffitiMac.zip" length="1315295" type="application/octet-stream" sparkle:edSignature="45NDU86ye/2H3eupjNtszEdTWHCYVlUItONurmFqgjD1xQxz/b+kvznTBJBhCJmEvE/1G5ZdWsrtqib9zfLBBQ=="/>
+            <enclosure url="https://github.com/ttscoff/graffitimoe/releases/download/mac-v1.0.5/GraffitiMac.zip" length="1317356" type="application/octet-stream" sparkle:edSignature="7CiGW1N4ampa+lcuXqYCyCTY5i5D5Ve3Ognu6q07s+aaAdoNuL3HjTw1scHvCc0Ajz8e5+KYx1S4cKCnrc1UCQ=="/>
         </item>
     </channel>
 </rss>
