@@ -122,10 +122,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hud.setFlagged(flagged)
         } catch {
             NSLog("GraffitiMac: flag failed: %@", error.localizedDescription)
-            hud.setFlagBusy(false)
             hud.setFlagged(false)
-            // Brief status via button title; keep spray visible.
-            // Re-enable so the user can retry.
+            hud.setFlagBusy(false)
         }
     }
 
