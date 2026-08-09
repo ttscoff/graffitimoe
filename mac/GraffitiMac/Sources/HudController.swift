@@ -49,7 +49,7 @@ final class HudController {
         textView.textContainer?.widthTracksTextView = false
         textView.textContainer?.heightTracksTextView = false
         textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = true
+        textView.isHorizontallyResizable = false
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
 
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
@@ -145,8 +145,11 @@ final class HudController {
 
         if let screen {
             let visible = screen.visibleFrame
-            let x = visible.midX - contentWidth / 2
-            let y = visible.midY - contentHeight / 2 + visible.height * 0.12
+            let x = min(max(visible.minX + margin, visible.midX - contentWidth / 2),
+                        visible.maxX - margin - contentWidth)
+            let rawY = visible.midY - contentHeight / 2 + visible.height * 0.12
+            let y = min(max(visible.minY + margin, rawY),
+                        visible.maxY - margin - contentHeight)
             panel.setFrame(NSRect(x: x, y: y, width: contentWidth, height: contentHeight), display: true)
         }
 
