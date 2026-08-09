@@ -35,7 +35,14 @@ final class WallWebWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func show() {
+        // Become a normal app while the spray window is up so Edit/Window menus
+        // (and ⌘V / ⌘W) are available in the menu bar.
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
     }
 }

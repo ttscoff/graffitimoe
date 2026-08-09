@@ -56,7 +56,7 @@ See root `buildnotes.md` topics **Setup Mac Sparkle Keys**, **Setup Mac Notary P
 
 ## Updates (Sparkle)
 
-- Feed: `https://raw.githubusercontent.com/ttscoff/graffitimoe/main/mac/appcast.xml`
+- Feed: `https://github.com/ttscoff/graffitimoe/releases/latest/download/appcast.xml`
 - Public EdDSA key is in `Resources/Info.plist` (`SUPublicEDKey`)
 - Private key: Keychain account `moe.graffiti.mac` (never commit). Export/import via Sparkle `generate_keys` — see buildnotes.
 

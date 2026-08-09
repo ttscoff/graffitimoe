@@ -105,6 +105,15 @@ body {
   font-weight: 600;
 }
 
+.hero-mac {
+  margin: 0.65rem 0 0;
+  text-align: center;
+}
+
+.hero-mac .mac-app-link {
+  font-size: 0.85rem;
+}
+
 /* ---- Flash messages ---- */
 
 .flash {
@@ -695,6 +704,16 @@ a.terminal-title-link:focus-visible {
   color: var(--text-dim);
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+.site-section a {
+  color: var(--electric-cyan);
+  text-decoration: none;
+}
+
+.site-section a:hover,
+.site-section a:focus-visible {
+  text-decoration: underline;
 }
 
 .site-section code {

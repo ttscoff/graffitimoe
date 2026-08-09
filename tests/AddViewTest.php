@@ -88,11 +88,25 @@ final class AddViewTest extends TestCase
         $this->assertStringContainsString('id="mac-app"', $html);
         $this->assertStringContainsString('id="mac-app-overlay"', $html);
         $this->assertStringContainsString('Download GraffitiMac', $html);
+        $this->assertStringContainsString('Also available as a Mac app', $html);
+        $this->assertStringContainsString('data-mac-overlay-open', $html);
         $this->assertStringContainsString(
             'https://github.com/ttscoff/graffitimoe/releases/latest/download/GraffitiMac.zip',
             $html
         );
         $this->assertStringContainsString('/assets/mac-app.js', $html);
+
+        $this->assertStringContainsString('id="about"', $html);
+        $this->assertStringContainsString('https://brettterpstra.com', $html);
+        $this->assertStringContainsString('https://brettterpstra.com/projects', $html);
+        $this->assertStringContainsString('Brett Terpstra', $html);
+        $this->assertStringContainsString('more projects', $html);
+        $macAppPos = strpos($html, 'id="mac-app"');
+        $aboutPos = strpos($html, 'id="about"');
+        $this->assertNotFalse($macAppPos);
+        $this->assertNotFalse($aboutPos);
+        $this->assertLessThan($aboutPos, $macAppPos);
+        $this->assertLessThan($recentSpraysPos, $aboutPos);
     }
 
     public function test_add_view_has_live_wall_hooks(): void

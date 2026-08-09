@@ -39,6 +39,9 @@ $flaggedLookup = array_fill_keys($flaggedIds, true);
   <header class="hero">
     <h1 class="brand">graffiti<span class="brand-dot">.</span>moe</h1>
     <p class="tagline">a public wall for anonymous, terminal-friendly graffiti &mdash; spray a line, <code>curl</code> a random one back.</p>
+    <p class="hero-mac">
+      <button type="button" class="mac-app-link" data-mac-overlay-open aria-haspopup="dialog" aria-controls="mac-app-overlay">Also available as a Mac app</button>
+    </p>
   </header>
 
   <?php if ($ok): ?>
@@ -144,7 +147,12 @@ brew install graffiti</code></pre>
 
   <section class="site-section" id="mac-app">
     <h2 class="wall-title">mac app</h2>
-    <p class="site-section-body">Prefer a menu bar? <button type="button" class="mac-app-link" id="mac-app-open" aria-haspopup="dialog" aria-controls="mac-app-overlay">Mac App</button> &mdash; random sprays on login, flag from the HUD, open at login.</p>
+    <p class="site-section-body">Prefer a menu bar? <button type="button" class="mac-app-link" data-mac-overlay-open aria-haspopup="dialog" aria-controls="mac-app-overlay">Mac App</button> &mdash; random sprays on login, flag from the HUD, open at login.</p>
+  </section>
+
+  <section class="site-section" id="about">
+    <h2 class="wall-title">about</h2>
+    <p class="site-section-body">This project was created by <a href="https://brettterpstra.com" target="_blank" rel="noopener noreferrer">Brett Terpstra</a>. See <a href="https://brettterpstra.com/projects" target="_blank" rel="noopener noreferrer">more projects</a>!</p>
   </section>
 
   <div id="mac-app-overlay" class="mac-overlay" hidden>
