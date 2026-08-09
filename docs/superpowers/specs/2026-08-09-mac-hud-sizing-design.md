@@ -20,7 +20,7 @@ Every `Show spray` (including while a HUD is already open) sizes a fresh panel t
 - Measure natural text size with TextKit layout that does **not** track the text view width during the measure pass (`widthTracksTextView` off; infinite container width; then apply final width).
 - Panel size = measured text bounds + existing padding + Flag footer when shown.
 - Keep the existing small minimum size so short error HUDs are not tiny.
-- Replace fixed `hudMaxSize` with a per-show maximum derived from `NSScreen.visibleFrame` minus a modest margin (~24–40pt).
+- Replace fixed `hudMaxSize` with a per-show maximum derived from `NSScreen.visibleFrame` minus a 32pt margin on each side.
 - Center placement unchanged (slightly above mid-screen).
 - No `NSScrollView`; do not add scrollbars.
 
