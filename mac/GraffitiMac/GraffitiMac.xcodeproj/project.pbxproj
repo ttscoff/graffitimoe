@@ -14,6 +14,7 @@
 		A10000000000000000000005 /* HudController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HudController.swift */; };
 		A10000000000000000000006 /* WallWebWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* WallWebWindow.swift */; };
 		A10000000000000000000007 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* Assets.xcassets */; };
+		A10000000000000000000008 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* main.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,6 +27,7 @@
 		A20000000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000009 /* GraffitiMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GraffitiMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2000000000000000000000A /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +53,7 @@
 		A40000000000000000000002 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				A2000000000000000000000A /* main.swift */,
 				A20000000000000000000001 /* AppDelegate.swift */,
 				A20000000000000000000002 /* Config.swift */,
 				A20000000000000000000003 /* SprayFetcher.swift */,
@@ -147,6 +150,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000008 /* main.swift in Sources */,
 				A10000000000000000000001 /* AppDelegate.swift in Sources */,
 				A10000000000000000000002 /* Config.swift in Sources */,
 				A10000000000000000000003 /* SprayFetcher.swift in Sources */,

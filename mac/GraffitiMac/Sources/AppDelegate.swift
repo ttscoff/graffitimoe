@@ -1,7 +1,6 @@
 import AppKit
 import ServiceManagement
 
-@main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
