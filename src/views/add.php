@@ -57,7 +57,7 @@ $flaggedLookup = array_fill_keys($flaggedIds, true);
       class="mono"
       rows="6"
       required
-      placeholder="spray something... multi-line + ascii art welcome"
+      placeholder="spray something... multi-line + ascii art welcome. After typing, click the spray can icon below to apply multiple colors to your tag."
     ></textarea>
     <pre id="paint-surface" class="paint-surface mono" hidden aria-hidden="true"></pre>
     <input type="hidden" name="spans" id="spans" value="">
