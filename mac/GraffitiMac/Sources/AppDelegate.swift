@@ -8,11 +8,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let fetcher = SprayFetcher()
     private var wallWindow: WallWebWindowController?
     private var openAtLoginItem: NSMenuItem?
+    private var keepHudItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         refreshOpenAtLoginState()
+        refreshKeepHudState()
         NSLog("GraffitiMac: launched baseURL=%@", Config.baseURL.absoluteString)
 
         // Debug runs should surface fetch failures; release stays quiet on login.
@@ -61,6 +63,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
+        let keepHud = NSMenuItem(
+            title: "Keep HUD Until Clicked",
+            action: #selector(toggleKeepHud(_:)),
+            keyEquivalent: ""
+        )
+        keepHud.target = self
+        menu.addItem(keepHud)
+        keepHudItem = keepHud
+
         let login = NSMenuItem(
             title: "Open at Login",
             action: #selector(toggleOpenAtLogin(_:)),
@@ -84,13 +95,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showSpray(quietOnFailure: Bool) async {
         do {
-            let text = try await fetcher.fetchRandom()
-            NSLog("GraffitiMac: fetched spray (%ld chars)", text.count)
-            hud.show(text: text)
+            let spray = try await fetcher.fetchRandom()
+            NSLog("GraffitiMac: fetched spray id=%@ (%ld chars)", spray.id.map(String.init) ?? "?", spray.body.count)
+            hud.show(
+                text: spray.body,
+                messageId: spray.id,
+                keepUntilClicked: Config.keepHudUntilClicked,
+                onFlag: { [weak self] id in
+                    Task { await self?.flagSpray(id: id) }
+                }
+            )
         } catch {
             NSLog("GraffitiMac: fetch failed: %@", error.localizedDescription)
             if quietOnFailure { return }
-            hud.showError("Couldn't fetch spray\n\(error.localizedDescription)")
+            hud.showError(
+                "Couldn't fetch spray\n\(error.localizedDescription)",
+                keepUntilClicked: Config.keepHudUntilClicked
+            )
+        }
+    }
+
+    private func flagSpray(id: Int) async {
+        do {
+            let flagged = try await fetcher.flag(messageId: id)
+            NSLog("GraffitiMac: flag id=%ld -> %@", id, flagged ? "Flagged" : "Unflagged")
+            hud.setFlagged(flagged)
+        } catch {
+            NSLog("GraffitiMac: flag failed: %@", error.localizedDescription)
+            hud.setFlagBusy(false)
+            hud.setFlagged(false)
+            // Brief status via button title; keep spray visible.
+            // Re-enable so the user can retry.
         }
     }
 
@@ -106,6 +141,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openHome() {
         NSWorkspace.shared.open(Config.homeURL)
+    }
+
+    @objc private func toggleKeepHud(_ sender: NSMenuItem) {
+        Config.keepHudUntilClicked.toggle()
+        refreshKeepHudState()
+    }
+
+    private func refreshKeepHudState() {
+        keepHudItem?.state = Config.keepHudUntilClicked ? .on : .off
     }
 
     @objc private func toggleOpenAtLogin(_ sender: NSMenuItem) {

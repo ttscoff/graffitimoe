@@ -46,6 +46,14 @@ final class Response
         return new self($status, $headers, json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) . "\n");
     }
 
+    public function withHeader(string $name, string $value): self
+    {
+        $headers = $this->headers;
+        $headers[$name] = $value;
+
+        return new self($this->status, $headers, $this->body);
+    }
+
     public function emit(): void
     {
         http_response_code($this->status);

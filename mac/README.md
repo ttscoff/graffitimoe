@@ -5,11 +5,13 @@ Menu-bar accessory for [graffiti.moe](https://graffiti.moe): show a random spray
 ## What it does
 
 - **No Dock icon** (`LSUIElement` + `.accessory` activation policy)
-- On launch: `GET /random?color=always` → borderless HUD (~4.5s, click or Esc to dismiss)
+- On launch: `GET /random?color=always` → borderless HUD (~5s, click or Esc to dismiss)
+- HUD **Flag** reports the spray via `POST /flag` (needs `X-Graffiti-Id` + `GET /csrf` on the server)
 - Menu bar:
   - **Show spray** — fetch + HUD again
   - **Spray…** — `WKWebView` window on `/add`
   - **Open graffiti.moe** — opens Safari/default browser
+  - **Keep HUD Until Clicked** — skip the 5s auto-dismiss
   - **Open at Login** — `SMAppService` Login Items toggle
   - **Quit**
 

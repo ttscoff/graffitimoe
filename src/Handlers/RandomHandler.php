@@ -31,6 +31,8 @@ final class RandomHandler
             $row['spans'],
             $request->colorEnabled(),
         );
-        return Response::plain($body);
+
+        return Response::plain($body)
+            ->withHeader('X-Graffiti-Id', (string) $row['id']);
     }
 }

@@ -5,14 +5,25 @@ final class HudController {
     private var panel: NSPanel?
     private var dismissWorkItem: DispatchWorkItem?
     private var localMonitor: Any?
+    private var flagButton: NSButton?
+    private var onFlag: ((Int) -> Void)?
+    private var messageId: Int?
     private let displaySeconds: TimeInterval
 
     init(displaySeconds: TimeInterval = Config.hudDisplaySeconds) {
         self.displaySeconds = displaySeconds
     }
 
-    func show(text: String, isError: Bool = false) {
+    func show(
+        text: String,
+        messageId: Int? = nil,
+        keepUntilClicked: Bool = false,
+        isError: Bool = false,
+        onFlag: ((Int) -> Void)? = nil
+    ) {
         dismiss(animated: false)
+        self.messageId = messageId
+        self.onFlag = onFlag
 
         let font = NSFont.monospacedSystemFont(ofSize: Config.hudFontSize, weight: isError ? .medium : .regular)
         let attributed = isError
@@ -23,6 +34,9 @@ final class HudController {
             : AnsiParser.attributedString(from: text, font: font)
 
         let pad = Config.hudPadding
+        let showFlag = !isError && messageId != nil
+        let footerHeight: CGFloat = showFlag ? Config.hudFooterHeight : 0
+
         let textView = NSTextView(frame: .zero)
         textView.isEditable = false
         textView.isSelectable = false
@@ -39,7 +53,6 @@ final class HudController {
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
             return
         }
-        // Measure unconstrained width first for short sprays, then clamp.
         textContainer.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         layoutManager.ensureLayout(for: textContainer)
         let natural = layoutManager.usedRect(for: textContainer).size
@@ -47,8 +60,9 @@ final class HudController {
         textContainer.containerSize = NSSize(width: contentWidth - pad.width * 2, height: CGFloat.greatestFiniteMagnitude)
         layoutManager.ensureLayout(for: textContainer)
         let used = layoutManager.usedRect(for: textContainer).size
-        let contentHeight = min(max(used.height + pad.height * 2, Config.hudMinSize.height), Config.hudMaxSize.height)
-        textView.frame = NSRect(x: 0, y: 0, width: contentWidth, height: contentHeight)
+        let textHeight = min(max(used.height + pad.height * 2, Config.hudMinSize.height), Config.hudMaxSize.height)
+        let contentHeight = textHeight + footerHeight
+        textView.frame = NSRect(x: 0, y: footerHeight, width: contentWidth, height: textHeight)
 
         let chrome = NSView(frame: NSRect(x: 0, y: 0, width: contentWidth, height: contentHeight))
         chrome.wantsLayer = true
@@ -56,6 +70,34 @@ final class HudController {
         chrome.layer?.cornerRadius = Config.hudCornerRadius
         chrome.layer?.masksToBounds = true
         chrome.addSubview(textView)
+
+        if showFlag, let messageId {
+            let button = NSButton(frame: NSRect(
+                x: contentWidth - pad.width - 72,
+                y: 10,
+                width: 72,
+                height: 24
+            ))
+            button.title = "Flag"
+            button.bezelStyle = .inline
+            button.isBordered = false
+            button.contentTintColor = NSColor(calibratedWhite: 0.72, alpha: 1)
+            button.font = NSFont.systemFont(ofSize: 12, weight: .medium)
+            button.target = self
+            button.action = #selector(handleFlag)
+            button.toolTip = "Report offensive or low-effort spray"
+            button.setAccessibilityLabel("Flag spray")
+            chrome.addSubview(button)
+            flagButton = button
+
+            let label = NSTextField(labelWithString: "#\(messageId)")
+            label.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+            label.textColor = NSColor(calibratedWhite: 0.45, alpha: 1)
+            label.frame = NSRect(x: pad.width, y: 12, width: 120, height: 18)
+            chrome.addSubview(label)
+        } else {
+            flagButton = nil
+        }
 
         let panel = NSPanel(
             contentRect: chrome.frame,
@@ -82,8 +124,9 @@ final class HudController {
             panel.setFrame(NSRect(x: x, y: y, width: contentWidth, height: contentHeight), display: true)
         }
 
+        // Click-to-dismiss on the spray text only so Flag stays clickable.
         let click = NSClickGestureRecognizer(target: self, action: #selector(handleClick))
-        chrome.addGestureRecognizer(click)
+        textView.addGestureRecognizer(click)
 
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if event.keyCode == 53 { // Escape
@@ -101,11 +144,29 @@ final class HudController {
         }
 
         self.panel = panel
-        scheduleAutoDismiss()
+        if !keepUntilClicked {
+            scheduleAutoDismiss()
+        }
     }
 
-    func showError(_ message: String) {
-        show(text: message, isError: true)
+    func showError(_ message: String, keepUntilClicked: Bool = false) {
+        show(text: message, keepUntilClicked: keepUntilClicked, isError: true)
+    }
+
+    func setFlagged(_ flagged: Bool) {
+        flagButton?.title = flagged ? "Flagged" : "Flag"
+        flagButton?.contentTintColor = flagged
+            ? NSColor(calibratedRed: 0.95, green: 0.45, blue: 0.45, alpha: 1)
+            : NSColor(calibratedWhite: 0.72, alpha: 1)
+        flagButton?.toolTip = flagged ? "Remove your flag" : "Report offensive or low-effort spray"
+        flagButton?.isEnabled = true
+    }
+
+    func setFlagBusy(_ busy: Bool) {
+        flagButton?.isEnabled = !busy
+        if busy {
+            flagButton?.title = "…"
+        }
     }
 
     func dismiss(animated: Bool = true) {
@@ -115,6 +176,9 @@ final class HudController {
             NSEvent.removeMonitor(monitor)
             localMonitor = nil
         }
+        flagButton = nil
+        onFlag = nil
+        messageId = nil
         guard let panel else { return }
         self.panel = nil
         if animated {
@@ -140,5 +204,11 @@ final class HudController {
 
     @objc private func handleClick() {
         dismiss(animated: true)
+    }
+
+    @objc private func handleFlag() {
+        guard let messageId else { return }
+        setFlagBusy(true)
+        onFlag?(messageId)
     }
 }

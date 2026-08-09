@@ -27,10 +27,11 @@ final class RandomHandlerTest extends TestCase
     {
         $path = sys_get_temp_dir() . '/graffiti_rand_' . uniqid('', true) . '.sqlite';
         $repo = new MessageRepository(Database::connect($path));
-        $repo->create('hello', 'red', false, 'h');
+        $id = $repo->create('hello', 'red', false, 'h');
         $handler = new RandomHandler($repo, 'https://graffiti.moe');
         $plain = $handler->handle(new Request('GET', '/random', [], [], '', [], '1.1.1.1'));
         $this->assertSame("hello\n", $plain->body);
+        $this->assertSame((string) $id, $plain->headers['X-Graffiti-Id'] ?? null);
         $colored = $handler->handle(new Request('GET', '/random', ['color' => 'always'], [], '', [], '1.1.1.1'));
         $this->assertStringContainsString("\033[31mhello\033[0m", $colored->body);
         @unlink($path);

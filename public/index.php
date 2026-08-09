@@ -81,6 +81,8 @@ try {
         ))->handle($request);
     } elseif ($request->method === 'POST' && $request->path === '/delete') {
         $response = (new \Graffiti\Handlers\DeleteHandler($repo, $session, $owned))->handle($request);
+    } elseif ($request->method === 'GET' && $request->path === '/csrf') {
+        $response = (new \Graffiti\Handlers\CsrfHandler($session))->handle($request);
     } elseif ($request->method === 'POST' && $request->path === '/flag') {
         $response = (new \Graffiti\Handlers\FlagHandler(
             $repo,
