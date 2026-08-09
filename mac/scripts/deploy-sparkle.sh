@@ -140,8 +140,7 @@ if [[ -n "${SPARKLE_PRIVATE_KEY_FILE:-}" ]]; then
     --download-url-prefix "$DOWNLOAD_PREFIX" \
     "$UPDATES_DIR"
 else
-  KEY_TMP="$(mktemp)"
-  chmod 600 "$KEY_TMP"
+  KEY_TMP="$STAGE/sparkle-ed25519.txt"
   "$SPARKLE_BIN/generate_keys" --account "$SPARKLE_ACCOUNT" -x "$KEY_TMP"
   "$SPARKLE_BIN/generate_appcast" \
     --ed-key-file "$KEY_TMP" \
@@ -182,9 +181,10 @@ gh release create "$TAG" \
   --title "GraffitiMac $VERSION" \
   --notes "$NOTES" \
   "$ASSET_ZIP" \
-  "$VERSIONED_ZIP"
+  "$VERSIONED_ZIP" \
+  "$APPCAST"
 
 echo
 echo "Done: $TAG"
 echo "  download: https://github.com/$REPO/releases/latest/download/GraffitiMac.zip"
-echo "  appcast:  https://raw.githubusercontent.com/$REPO/main/mac/appcast.xml"
+echo "  appcast:  https://github.com/$REPO/releases/latest/download/appcast.xml"

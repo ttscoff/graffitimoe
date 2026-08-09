@@ -13,3 +13,5 @@ docs/
 .cursor
 *.code-workspace
 commit_message.txt
+.github/prompts
+buildnotes.md

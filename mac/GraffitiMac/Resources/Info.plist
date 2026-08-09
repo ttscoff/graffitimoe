@@ -34,7 +34,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/ttscoff/graffitimoe/main/mac/appcast.xml</string>
+	<string>https://github.com/ttscoff/graffitimoe/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>V3c4NM+QtNzdX6mBTUxfkYYtQnF3he9hsrrYbvCRqFQ=</string>
 </dict>
