@@ -130,10 +130,11 @@ final class HudController {
         }
 
         if onRefresh != nil {
-            let refreshSize: CGFloat = 28
+            let refreshSize: CGFloat = 22
+            let cornerInset: CGFloat = 4
             let refresh = NSButton(frame: NSRect(
-                x: contentWidth - pad.width - refreshSize,
-                y: contentHeight - pad.height - refreshSize,
+                x: contentWidth - cornerInset - refreshSize,
+                y: contentHeight - cornerInset - refreshSize,
                 width: refreshSize,
                 height: refreshSize
             ))
