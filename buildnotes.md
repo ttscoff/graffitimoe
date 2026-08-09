@@ -102,7 +102,7 @@ Run PHPUnit, then all smoke scripts.
 
 ## Deploy Rsync
 
-Rsync the app to Dreamhost. Excludes `.git`, local secrets, SQLite data, `vendor/`, caches, and other detritus. Does **not** overwrite remote `config/config.php` or `data/*.sqlite*`.
+Rsync the app to Dreamhost. Excludes `.git`, local secrets, SQLite data, `vendor/`, the Mac app (`mac/`), caches, and other detritus. Does **not** overwrite remote `config/config.php` or `data/*.sqlite*`.
 
 Confirm the remote path exists and the Dreamhost web directory for `graffiti.moe` points at `[%remote_dir]public/`.
 
@@ -118,6 +118,7 @@ rsync -avz \
   --exclude '.cursor/' \
   --exclude '.github/' \
   --exclude 'vendor/' \
+  --exclude 'mac/' \
   --exclude 'config/config.php' \
   --exclude 'data/*.sqlite' \
   --exclude 'data/*.sqlite-journal' \
@@ -134,7 +135,7 @@ rsync -avz \
 
 ## Deploy Rsync With Vendor
 
-Build production `vendor/` locally, then rsync **including** `vendor/` so the server does not need Composer. Still excludes secrets and SQLite data.
+Build production `vendor/` locally, then rsync **including** `vendor/` so the server does not need Composer. Still excludes secrets, SQLite data, and the Mac app (`mac/`).
 
 ```run
 #!/bin/bash
@@ -146,6 +147,7 @@ rsync -avz \
   --exclude '.superpowers/' \
   --exclude '.cursor/' \
   --exclude '.github/' \
+  --exclude 'mac/' \
   --exclude 'config/config.php' \
   --exclude 'data/*.sqlite' \
   --exclude 'data/*.sqlite-journal' \
