@@ -7,6 +7,7 @@ final class HudController {
     private var localMonitor: Any?
     private var flagButton: NSButton?
     private var onFlag: ((Int) -> Void)?
+    private var onRefresh: (() -> Void)?
     private var messageId: Int?
     private let displaySeconds: TimeInterval
 
@@ -19,11 +20,13 @@ final class HudController {
         messageId: Int? = nil,
         keepUntilClicked: Bool = false,
         isError: Bool = false,
-        onFlag: ((Int) -> Void)? = nil
+        onFlag: ((Int) -> Void)? = nil,
+        onRefresh: (() -> Void)? = nil
     ) {
         dismiss(animated: false)
         self.messageId = messageId
         self.onFlag = onFlag
+        self.onRefresh = onRefresh
 
         let font = NSFont.monospacedSystemFont(ofSize: Config.hudFontSize, weight: isError ? .medium : .regular)
         let attributed = isError
@@ -126,6 +129,33 @@ final class HudController {
             flagButton = nil
         }
 
+        if onRefresh != nil {
+            let refreshSize: CGFloat = 28
+            let refresh = NSButton(frame: NSRect(
+                x: contentWidth - pad.width - refreshSize,
+                y: contentHeight - pad.height - refreshSize,
+                width: refreshSize,
+                height: refreshSize
+            ))
+            let symbol = NSImage(
+                systemSymbolName: "arrow.trianglehead.2.clockwise.rotate.90",
+                accessibilityDescription: "Show another spray"
+            ) ?? NSImage(
+                systemSymbolName: "arrow.clockwise",
+                accessibilityDescription: "Show another spray"
+            )
+            refresh.image = symbol
+            refresh.imagePosition = .imageOnly
+            refresh.bezelStyle = .inline
+            refresh.isBordered = false
+            refresh.contentTintColor = NSColor(calibratedWhite: 0.72, alpha: 1)
+            refresh.target = self
+            refresh.action = #selector(handleRefresh)
+            refresh.toolTip = "Show another spray"
+            refresh.setAccessibilityLabel("Show another spray")
+            chrome.addSubview(refresh)
+        }
+
         let panel = NSPanel(
             contentRect: chrome.frame,
             styleMask: [.borderless, .nonactivatingPanel],
@@ -153,7 +183,7 @@ final class HudController {
             panel.setFrame(NSRect(x: x, y: y, width: contentWidth, height: contentHeight), display: true)
         }
 
-        // Click-to-dismiss on the spray text only so Flag stays clickable.
+        // Click-to-dismiss on the spray text only so Flag and refresh stay clickable.
         let click = NSClickGestureRecognizer(target: self, action: #selector(handleClick))
         textView.addGestureRecognizer(click)
 
@@ -178,8 +208,8 @@ final class HudController {
         }
     }
 
-    func showError(_ message: String, keepUntilClicked: Bool = false) {
-        show(text: message, keepUntilClicked: keepUntilClicked, isError: true)
+    func showError(_ message: String, keepUntilClicked: Bool = false, onRefresh: (() -> Void)? = nil) {
+        show(text: message, keepUntilClicked: keepUntilClicked, isError: true, onRefresh: onRefresh)
     }
 
     func setFlagged(_ flagged: Bool) {
@@ -207,6 +237,7 @@ final class HudController {
         }
         flagButton = nil
         onFlag = nil
+        onRefresh = nil
         messageId = nil
         guard let panel else { return }
         self.panel = nil
@@ -239,5 +270,9 @@ final class HudController {
         guard let messageId else { return }
         setFlagBusy(true)
         onFlag?(messageId)
+    }
+
+    @objc private func handleRefresh() {
+        onRefresh?()
     }
 }

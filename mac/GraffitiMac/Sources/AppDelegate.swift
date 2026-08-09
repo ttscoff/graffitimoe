@@ -95,6 +95,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showSpray(quietOnFailure: Bool) async {
+        let refresh: () -> Void = { [weak self] in
+            Task { await self?.showSpray(quietOnFailure: false) }
+        }
         do {
             let spray = try await fetcher.fetchRandom()
             NSLog("GraffitiMac: fetched spray id=%@ (%ld chars)", spray.id.map(String.init) ?? "?", spray.body.count)
@@ -104,14 +107,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 keepUntilClicked: Config.keepHudUntilClicked,
                 onFlag: { [weak self] id in
                     Task { await self?.flagSpray(id: id) }
-                }
+                },
+                onRefresh: refresh
             )
         } catch {
             NSLog("GraffitiMac: fetch failed: %@", error.localizedDescription)
             if quietOnFailure { return }
             hud.showError(
                 "Couldn't fetch spray\n\(error.localizedDescription)",
-                keepUntilClicked: Config.keepHudUntilClicked
+                keepUntilClicked: Config.keepHudUntilClicked,
+                onRefresh: refresh
             )
         }
     }
