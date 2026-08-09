@@ -2,6 +2,7 @@ import AppKit
 import ServiceManagement
 
 @main
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let hud = HudController()
@@ -70,14 +71,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showSpray(quietOnFailure: Bool) async {
         do {
             let text = try await fetcher.fetchRandom()
-            await MainActor.run {
-                hud.show(text: text)
-            }
+            hud.show(text: text)
         } catch {
             if quietOnFailure { return }
-            await MainActor.run {
-                hud.showError("Couldn't fetch spray\n\(error.localizedDescription)")
-            }
+            hud.showError("Couldn't fetch spray\n\(error.localizedDescription)")
         }
     }
 
