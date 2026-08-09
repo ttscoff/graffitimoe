@@ -11,7 +11,7 @@ enum Config {
     static let hudPadding = NSSize(width: 28, height: 24)
     static let hudFooterHeight: CGFloat = 40
     static let hudMinSize = NSSize(width: 360, height: 96)
-    static let hudMaxSize = NSSize(width: 900, height: 560)
+    static let hudScreenMargin: CGFloat = 32
     static let hudBackground = NSColor(calibratedWhite: 0.07, alpha: 0.96)
     static let hudCornerRadius: CGFloat = 14
 

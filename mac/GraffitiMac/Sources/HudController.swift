@@ -45,22 +45,49 @@ final class HudController {
         textView.textContainerInset = pad
         textView.textStorage?.setAttributedString(attributed)
         textView.textContainer?.lineFragmentPadding = 0
-        textView.textContainer?.widthTracksTextView = true
+        // Critical: do not track text view width while measuring natural size.
+        textView.textContainer?.widthTracksTextView = false
+        textView.textContainer?.heightTracksTextView = false
         textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = false
+        textView.isHorizontallyResizable = true
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
 
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
             return
         }
-        textContainer.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+
+        textContainer.containerSize = NSSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: CGFloat.greatestFiniteMagnitude
+        )
         layoutManager.ensureLayout(for: textContainer)
         let natural = layoutManager.usedRect(for: textContainer).size
-        let contentWidth = min(max(natural.width + pad.width * 2, Config.hudMinSize.width), Config.hudMaxSize.width)
-        textContainer.containerSize = NSSize(width: contentWidth - pad.width * 2, height: CGFloat.greatestFiniteMagnitude)
+
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let margin = Config.hudScreenMargin
+        let maxPanel = screen.map { frame -> NSSize in
+            NSSize(
+                width: max(Config.hudMinSize.width, frame.visibleFrame.width - margin * 2),
+                height: max(Config.hudMinSize.height, frame.visibleFrame.height - margin * 2)
+            )
+        } ?? NSSize(width: 1200, height: 800)
+
+        let maxTextHeight = max(Config.hudMinSize.height, maxPanel.height - footerHeight)
+
+        let contentWidth = min(
+            max(ceil(natural.width) + pad.width * 2, Config.hudMinSize.width),
+            maxPanel.width
+        )
+        textContainer.containerSize = NSSize(
+            width: contentWidth - pad.width * 2,
+            height: CGFloat.greatestFiniteMagnitude
+        )
         layoutManager.ensureLayout(for: textContainer)
         let used = layoutManager.usedRect(for: textContainer).size
-        let textHeight = min(max(used.height + pad.height * 2, Config.hudMinSize.height), Config.hudMaxSize.height)
+        let textHeight = min(
+            max(ceil(used.height) + pad.height * 2, Config.hudMinSize.height),
+            maxTextHeight
+        )
         let contentHeight = textHeight + footerHeight
         textView.frame = NSRect(x: 0, y: footerHeight, width: contentWidth, height: textHeight)
 
@@ -116,7 +143,6 @@ final class HudController {
         panel.contentView = chrome
         panel.animationBehavior = .utilityWindow
 
-        let screen = NSScreen.main ?? NSScreen.screens.first
         if let screen {
             let visible = screen.visibleFrame
             let x = visible.midX - contentWidth / 2
