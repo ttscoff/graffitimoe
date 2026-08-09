@@ -14,19 +14,21 @@ final class HudController {
     func show(text: String, isError: Bool = false) {
         dismiss(animated: false)
 
+        let font = NSFont.monospacedSystemFont(ofSize: Config.hudFontSize, weight: isError ? .medium : .regular)
         let attributed = isError
             ? NSAttributedString(string: text, attributes: [
-                .font: NSFont.monospacedSystemFont(ofSize: 13, weight: .medium),
+                .font: font,
                 .foregroundColor: NSColor(calibratedRed: 1, green: 0.55, blue: 0.55, alpha: 1),
             ])
-            : AnsiParser.attributedString(from: text)
+            : AnsiParser.attributedString(from: text, font: font)
 
+        let pad = Config.hudPadding
         let textView = NSTextView(frame: .zero)
         textView.isEditable = false
         textView.isSelectable = false
         textView.drawsBackground = false
         textView.backgroundColor = .clear
-        textView.textContainerInset = NSSize(width: 16, height: 14)
+        textView.textContainerInset = pad
         textView.textStorage?.setAttributedString(attributed)
         textView.textContainer?.lineFragmentPadding = 0
         textView.textContainer?.widthTracksTextView = true
@@ -34,7 +36,6 @@ final class HudController {
         textView.isHorizontallyResizable = false
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
 
-        let maxWidth: CGFloat = 720
         guard let layoutManager = textView.layoutManager, let textContainer = textView.textContainer else {
             return
         }
@@ -42,22 +43,18 @@ final class HudController {
         textContainer.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         layoutManager.ensureLayout(for: textContainer)
         let natural = layoutManager.usedRect(for: textContainer).size
-        let contentWidth = min(max(natural.width + 32, 280), maxWidth)
-        textContainer.containerSize = NSSize(width: contentWidth - 32, height: CGFloat.greatestFiniteMagnitude)
+        let contentWidth = min(max(natural.width + pad.width * 2, Config.hudMinSize.width), Config.hudMaxSize.width)
+        textContainer.containerSize = NSSize(width: contentWidth - pad.width * 2, height: CGFloat.greatestFiniteMagnitude)
         layoutManager.ensureLayout(for: textContainer)
         let used = layoutManager.usedRect(for: textContainer).size
-        let contentHeight = min(max(used.height + 28, 64), 480)
+        let contentHeight = min(max(used.height + pad.height * 2, Config.hudMinSize.height), Config.hudMaxSize.height)
         textView.frame = NSRect(x: 0, y: 0, width: contentWidth, height: contentHeight)
 
-        let chrome = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: contentWidth, height: contentHeight))
-        chrome.material = .hudWindow
-        chrome.blendingMode = .behindWindow
-        chrome.state = .active
+        let chrome = NSView(frame: NSRect(x: 0, y: 0, width: contentWidth, height: contentHeight))
         chrome.wantsLayer = true
-        chrome.layer?.cornerRadius = 12
+        chrome.layer?.backgroundColor = Config.hudBackground.cgColor
+        chrome.layer?.cornerRadius = Config.hudCornerRadius
         chrome.layer?.masksToBounds = true
-        // Solid fallback so the HUD is never fully invisible if vibrancy fails.
-        chrome.layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
         chrome.addSubview(textView)
 
         let panel = NSPanel(

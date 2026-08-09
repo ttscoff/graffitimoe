@@ -1,9 +1,16 @@
+import AppKit
 import Foundation
 
 enum Config {
     static let defaultBaseURL = "https://graffiti.moe"
     static let prefsBaseURLKey = "GRAFFITI_URL"
     static let hudDisplaySeconds: TimeInterval = 4.5
+    static let hudFontSize: CGFloat = 17
+    static let hudPadding = NSSize(width: 28, height: 24)
+    static let hudMinSize = NSSize(width: 360, height: 96)
+    static let hudMaxSize = NSSize(width: 900, height: 560)
+    static let hudBackground = NSColor(calibratedWhite: 0.07, alpha: 0.96)
+    static let hudCornerRadius: CGFloat = 14
 
     static var baseURL: URL {
         let env = ProcessInfo.processInfo.environment["GRAFFITI_URL"]?
