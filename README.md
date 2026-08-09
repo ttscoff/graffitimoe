@@ -66,6 +66,10 @@ brew install graffiti
 
 CLI source: [ttscoff/graffiti](https://github.com/ttscoff/graffiti). Formula: `ttscoff/thelab`. A mirror of the formula lives at [`brew/graffiti.rb.example`](brew/graffiti.rb.example).
 
+## macOS accessory
+
+A menu-bar HUD app lives under [`mac/`](mac/README.md): show a random spray on login, spray via WebKit `/add`, no Dock icon. Open `mac/GraffitiMac/GraffitiMac.xcodeproj` on a Mac (macOS 13+ / Xcode 15+).
+
 ## Local development
 
 Requirements: PHP 8.1+, Composer, curl.
