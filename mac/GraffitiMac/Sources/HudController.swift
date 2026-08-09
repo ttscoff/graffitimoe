@@ -56,6 +56,8 @@ final class HudController {
         chrome.wantsLayer = true
         chrome.layer?.cornerRadius = 12
         chrome.layer?.masksToBounds = true
+        // Solid fallback so the HUD is never fully invisible if vibrancy fails.
+        chrome.layer?.backgroundColor = NSColor(calibratedWhite: 0.08, alpha: 0.92).cgColor
         chrome.addSubview(textView)
 
         let panel = NSPanel(
@@ -67,18 +69,20 @@ final class HudController {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        panel.level = .floating
+        panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.isMovableByWindowBackground = true
         panel.hidesOnDeactivate = false
+        panel.worksWhenModal = true
         panel.contentView = chrome
         panel.animationBehavior = .utilityWindow
 
-        if let screen = NSScreen.main {
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        if let screen {
             let visible = screen.visibleFrame
             let x = visible.midX - contentWidth / 2
             let y = visible.midY - contentHeight / 2 + visible.height * 0.12
-            panel.setFrameOrigin(NSPoint(x: x, y: y))
+            panel.setFrame(NSRect(x: x, y: y, width: contentWidth, height: contentHeight), display: true)
         }
 
         let click = NSClickGestureRecognizer(target: self, action: #selector(handleClick))

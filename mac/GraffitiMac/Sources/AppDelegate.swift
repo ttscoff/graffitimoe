@@ -14,23 +14,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         refreshOpenAtLoginState()
-        Task { await showSpray(quietOnFailure: true) }
+        NSLog("GraffitiMac: launched baseURL=%@", Config.baseURL.absoluteString)
+
+        // Debug runs should surface fetch failures; release stays quiet on login.
+        #if DEBUG
+        let quiet = false
+        #else
+        let quiet = true
+        #endif
+        Task { await showSpray(quietOnFailure: quiet) }
     }
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = item.button {
-            if let image = NSImage(named: "StatusBarIcon") {
-                image.isTemplate = true
-                button.image = image
-            } else {
-                button.title = "꒰"
-            }
-            button.toolTip = "graffiti.moe"
-            button.setAccessibilityLabel("graffiti.moe")
+        guard let button = item.button else {
+            NSLog("GraffitiMac: status item button was nil")
+            return
         }
+
+        // SF Symbol is reliable in the menu bar; asset icons often render blank as templates.
+        if let symbol = NSImage(systemSymbolName: "paintbrush.pointed.fill", accessibilityDescription: "graffiti.moe") {
+            symbol.isTemplate = true
+            button.image = symbol
+            button.imagePosition = .imageLeading
+        }
+        // Visible even if the image fails or Bartender truncates icons.
+        button.title = "g"
+        button.toolTip = "graffiti.moe"
+        button.setAccessibilityLabel("graffiti.moe")
+
         item.menu = buildMenu()
         statusItem = item
+        NSLog("GraffitiMac: status item installed")
     }
 
     private func buildMenu() -> NSMenu {
@@ -71,8 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showSpray(quietOnFailure: Bool) async {
         do {
             let text = try await fetcher.fetchRandom()
+            NSLog("GraffitiMac: fetched spray (%ld chars)", text.count)
             hud.show(text: text)
         } catch {
+            NSLog("GraffitiMac: fetch failed: %@", error.localizedDescription)
             if quietOnFailure { return }
             hud.showError("Couldn't fetch spray\n\(error.localizedDescription)")
         }
