@@ -85,6 +85,14 @@ final class AddViewTest extends TestCase
         $this->assertStringContainsString('curl graffiti.moe', $html);
         $this->assertStringContainsString('color=always', $html);
         $this->assertStringNotContainsString('Want color?', $html);
+        $this->assertStringContainsString('id="mac-app"', $html);
+        $this->assertStringContainsString('id="mac-app-overlay"', $html);
+        $this->assertStringContainsString('Download GraffitiMac', $html);
+        $this->assertStringContainsString(
+            'https://github.com/ttscoff/graffitimoe/releases/latest/download/GraffitiMac.zip',
+            $html
+        );
+        $this->assertStringContainsString('/assets/mac-app.js', $html);
     }
 
     public function test_add_view_has_live_wall_hooks(): void

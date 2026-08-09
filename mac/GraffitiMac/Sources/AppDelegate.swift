@@ -1,5 +1,6 @@
 import AppKit
 import ServiceManagement
+import Sparkle
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -9,6 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var wallWindow: WallWebWindowController?
     private var openAtLoginItem: NSMenuItem?
     private var keepHudItem: NSMenuItem?
+    private lazy var updaterController = SPUStandardUpdaterController(
+        startingUpdater: true,
+        updaterDelegate: nil,
+        userDriverDelegate: nil
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -81,6 +87,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         login.target = self
         menu.addItem(login)
         openAtLoginItem = login
+
+        menu.addItem(.separator())
+
+        let updates = NSMenuItem(
+            title: "Check for Updates…",
+            action: #selector(checkForUpdates(_:)),
+            keyEquivalent: ""
+        )
+        updates.target = self
+        menu.addItem(updates)
 
         menu.addItem(.separator())
 
@@ -173,6 +189,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshOpenAtLoginState() {
         let enabled = SMAppService.mainApp.status == .enabled
         openAtLoginItem?.state = enabled ? .on : .off
+    }
+
+    @objc private func checkForUpdates(_ sender: Any?) {
+        updaterController.checkForUpdates(sender)
     }
 
     @objc private func quit() {

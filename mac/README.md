@@ -13,9 +13,12 @@ Menu-bar accessory for [graffiti.moe](https://graffiti.moe): show a random spray
   - **Open graffiti.moe** — opens Safari/default browser
   - **Keep HUD Until Clicked** — skip the 5s auto-dismiss
   - **Open at Login** — `SMAppService` Login Items toggle
+  - **Check for Updates…** — Sparkle (also checks automatically on launch)
   - **Quit**
 
 Offline login failures fail quietly (no HUD). Manual **Show spray** shows a short error HUD.
+
+HUD **refresh** (top-right) fetches another spray without using the menu.
 
 ## Requirements
 
@@ -41,6 +44,21 @@ xcodebuild -scheme GraffitiMac -configuration Debug build
 ```
 
 The built app is under DerivedData (or use Product → Archive for a Release `.app`).
+
+Release / Sparkle publish (Developer ID + notarize + GitHub release):
+
+```bash
+./mac/scripts/deploy-sparkle.sh            # patch bump
+./mac/scripts/deploy-sparkle.sh 1.1.0 "notes"
+```
+
+See root `buildnotes.md` topics **Setup Mac Sparkle Keys**, **Setup Mac Notary Profile**, and **Deploy Mac Sparkle**.
+
+## Updates (Sparkle)
+
+- Feed: `https://raw.githubusercontent.com/ttscoff/graffitimoe/main/mac/appcast.xml`
+- Public EdDSA key is in `Resources/Info.plist` (`SUPublicEDKey`)
+- Private key: Keychain account `moe.graffiti.mac` (never commit). Export/import via Sparkle `generate_keys` — see buildnotes.
 
 ## Configuration
 

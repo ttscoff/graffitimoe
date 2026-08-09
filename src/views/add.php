@@ -142,6 +142,31 @@ brew install graffiti</code></pre>
     <p class="site-section-body">No Homebrew? <code>curl graffiti.moe</code> (or <code>curl 'graffiti.moe?color=always'</code> for color).</p>
   </section>
 
+  <section class="site-section" id="mac-app">
+    <h2 class="wall-title">mac app</h2>
+    <p class="site-section-body">Prefer a menu bar? <button type="button" class="mac-app-link" id="mac-app-open" aria-haspopup="dialog" aria-controls="mac-app-overlay">Mac App</button> &mdash; random sprays on login, flag from the HUD, open at login.</p>
+  </section>
+
+  <div id="mac-app-overlay" class="mac-overlay" hidden>
+    <div class="mac-overlay-backdrop" data-mac-overlay-close tabindex="-1"></div>
+    <div
+      class="mac-overlay-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mac-app-overlay-title"
+    >
+      <button type="button" class="mac-overlay-close" data-mac-overlay-close aria-label="Close">×</button>
+      <h2 id="mac-app-overlay-title" class="mac-overlay-title">GraffitiMac</h2>
+      <p class="mac-overlay-body">A tiny menu-bar companion for graffiti.moe. On launch it shows a random spray; stay idle in the status bar for another one, the live wall, or open-at-login.</p>
+      <p class="mac-overlay-actions">
+        <a
+          class="mac-overlay-download"
+          href="https://github.com/ttscoff/graffitimoe/releases/latest/download/GraffitiMac.zip"
+        >Download GraffitiMac</a>
+      </p>
+    </div>
+  </div>
+
   <section
     class="wall"
     data-wall-max="<?= $isAdmin ? '50' : '10' ?>"
@@ -215,5 +240,6 @@ brew install graffiti</code></pre>
 <script src="<?= e(asset_url('/assets/paint-remap.js')) ?>" defer></script>
 <script src="<?= e(asset_url('/assets/compose.js')) ?>" defer></script>
 <script src="<?= e(asset_url('/assets/wall.js')) ?>" defer></script>
+<script src="<?= e(asset_url('/assets/mac-app.js')) ?>" defer></script>
 </body>
 </html>

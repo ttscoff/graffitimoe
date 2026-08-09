@@ -14,6 +14,7 @@ PHP/SQLite graffiti wall: browsers compose on `/add`, terminals curl a random me
 - **`data/`** — SQLite DB outside the web root (gitignored `*.sqlite*`)
 - **`cli/graffiti`** — Homebrew-friendly curl wrapper (`spraypaint` subcommand)
 - **`brew/graffiti.rb.example`** — Formula stub for your tap
+- **`mac/`** — GraffitiMac menu-bar app (Xcode), Sparkle `appcast.xml`, `scripts/deploy-sparkle.sh`
 - **`tests/`** — PHPUnit + `cli_smoke.sh`, `cli_logo.sh`
 - **`scripts/smoke.sh`** — Local HTTP smoke against a temp server
 - **`docs/`** — Specs, plans, `deploy-dreamhost.md`
@@ -423,6 +424,69 @@ echo "  release: https://github.com/ttscoff/graffiti/releases/tag/$TAG"
 echo "  formula: $FORMULA"
 echo "  local VERSION bumped in cli/graffiti (+ brew example); commit graffitimoe separately if needed"
 echo "  upgrade: brew update && brew upgrade graffiti"
+```
+
+## Setup Mac Sparkle Keys
+
+Generate (or print) the GraffitiMac-only EdDSA keypair. Private key lives in your login Keychain under account `moe.graffiti.mac` — never commit it. Public key is already in `mac/GraffitiMac/Resources/Info.plist` as `SUPublicEDKey`.
+
+```run
+#!/bin/bash
+set -euo pipefail
+
+SPARKLE_BIN="${SPARKLE_BIN:-}"
+if [[ -z "$SPARKLE_BIN" ]]; then
+  SPARKLE_BIN="$(dirname "$(find "$HOME/Library/Developer/Xcode/DerivedData" -path '*/artifacts/sparkle/Sparkle/bin/generate_keys' 2>/dev/null | head -1)")"
+fi
+if [[ ! -x "$SPARKLE_BIN/generate_keys" ]]; then
+  echo "Build GraffitiMac once in Xcode (resolves Sparkle), or set SPARKLE_BIN." >&2
+  exit 1
+fi
+
+# Already generated: prints the public key for Info.plist
+"$SPARKLE_BIN/generate_keys" --account moe.graffiti.mac -p
+
+echo
+echo "Private key is in Keychain Access (login) — search 'Sparkle' / account moe.graffiti.mac."
+echo "Export for backup/CI (keep the file secret):"
+echo "  $SPARKLE_BIN/generate_keys --account moe.graffiti.mac -x ~/Documents/graffitimac-sparkle-ed25519.txt"
+echo "Import on another Mac:"
+echo "  $SPARKLE_BIN/generate_keys --account moe.graffiti.mac -f ~/Documents/graffitimac-sparkle-ed25519.txt"
+```
+
+## Setup Mac Notary Profile
+
+Create a notarytool keychain profile used by Deploy Mac Sparkle (default name `graffiti-notary`).
+
+```run
+#!/bin/bash
+set -euo pipefail
+
+xcrun notarytool store-credentials "${profile:graffiti-notary}" \
+  --apple-id "${apple_id}" \
+  --team-id "${team_id}" \
+  --password "${app_password}"
+```
+
+## Build Mac App Debug
+
+Build GraffitiMac Debug with xcodebuild.
+
+@run(xcodebuild -project mac/GraffitiMac/GraffitiMac.xcodeproj -scheme GraffitiMac -configuration Debug build)
+
+## Deploy Mac Sparkle (version, notes)
+
+Archive with Developer ID, notarize, Sparkle-sign, update `mac/appcast.xml`, commit/push, and create a GitHub release with `GraffitiMac.zip` (stable name for `/releases/latest/download/GraffitiMac.zip`).
+
+Optional args after `--`: `version` (default: patch bump), `notes` (release body).
+
+Requires Keychain EdDSA key for account `moe.graffiti.mac` (or `SPARKLE_PRIVATE_KEY_FILE`), `DEVELOPER_ID_APP` / auto-detected identity, and notary profile `NOTARY_PROFILE` (default `graffiti-notary`).
+
+```run
+#!/bin/bash
+set -euo pipefail
+
+./mac/scripts/deploy-sparkle.sh "${version}" "${notes}"
 ```
 
 ## Verify Production Random
