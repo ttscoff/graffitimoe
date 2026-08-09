@@ -27,20 +27,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func setupStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = item.button else {
             NSLog("GraffitiMac: status item button was nil")
             return
         }
 
-        // SF Symbol is reliable in the menu bar; asset icons often render blank as templates.
-        if let symbol = NSImage(systemSymbolName: "paintbrush.pointed.fill", accessibilityDescription: "graffiti.moe") {
+        if let image = NSImage(named: "StatusBarIcon") {
+            image.isTemplate = true
+            button.image = image
+            button.imagePosition = .imageOnly
+        } else if let symbol = NSImage(systemSymbolName: "paintbrush.pointed.fill", accessibilityDescription: "graffiti.moe") {
             symbol.isTemplate = true
             button.image = symbol
-            button.imagePosition = .imageLeading
         }
-        // Visible even if the image fails or Bartender truncates icons.
-        button.title = "g"
+        button.title = ""
         button.toolTip = "graffiti.moe"
         button.setAccessibilityLabel("graffiti.moe")
 
