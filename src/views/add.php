@@ -36,6 +36,8 @@ $flaggedLookup = array_fill_keys($flaggedIds, true);
 <body>
 <div class="page">
 
+  <?php require __DIR__ . '/partials/page_sprays.php'; ?>
+
   <header class="hero">
     <h1 class="brand">graffiti<span class="brand-dot">.</span>moe</h1>
     <p class="tagline">a public wall for anonymous, terminal-friendly graffiti &mdash; spray a line, <code>curl</code> a random one back.</p>

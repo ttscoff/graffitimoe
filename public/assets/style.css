@@ -62,9 +62,73 @@ body {
 }
 
 .page {
+  position: relative;
   max-width: 860px;
   margin: 0 auto;
   padding: 3rem 1.25rem 4rem;
+}
+
+.page-sprays {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.page > :not(.page-sprays) {
+  position: relative;
+  z-index: 1;
+}
+
+.page-spray {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  opacity: 0.34;
+  mix-blend-mode: screen;
+  /* Base hue for this placement; shades derive below. */
+  --spray-color: var(--hot-pink);
+  /* Map SVG fills var(--spray-s1) … var(--spray-s5) lightest → darkest. */
+  --spray-s1: color-mix(in srgb, color-mix(in srgb, var(--spray-color) 38%, white 62%) 15%, transparent);
+  --spray-s2: color-mix(in srgb, color-mix(in srgb, var(--spray-color) 52%, white 48%) 15%, transparent);
+  --spray-s3: color-mix(in srgb, var(--spray-color) 68%, white 32%);
+  --spray-s4: color-mix(in srgb, var(--spray-color) 82%, white 18%);
+  --spray-s5: color-mix(in srgb, var(--spray-color) 94%, white 6%);
+}
+
+.page-spray .spray-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.page-spray--left {
+  left: -120px;
+  top: 48px;
+  --spray-color: var(--hot-pink);
+}
+
+.page-spray--right {
+  right: -100px;
+  top: 380px;
+  transform: scaleX(-1);
+  --spray-color: var(--electric-cyan);
+  opacity: 0.3;
+}
+
+.page-spray--lower {
+  left: -70px;
+  top: 900px;
+  --spray-color: var(--acid-green);
+  opacity: 0.26;
+}
+
+@media (max-width: 768px) {
+  .page-sprays {
+    display: none;
+  }
 }
 
 /* ---- Hero / brand ---- */

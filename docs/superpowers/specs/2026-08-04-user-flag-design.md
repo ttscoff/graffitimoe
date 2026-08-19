@@ -1,5 +1,6 @@
 # User Flagging on the Wall
 
+
 ## Goal
 
 Let visitors flag sprays on the public wall. Each IP may flag a given spray at most once. After **3** distinct IP flags, the spray becomes admin-`flagged` (same queue as auto-flag). Visitors only see whether **they** have flagged a spray — not the global count.

@@ -37,6 +37,26 @@ final class AddViewTest extends TestCase
         $this->assertStringContainsString('name="website"', $html);
     }
 
+    public function test_add_view_includes_decorative_spray_background(): void
+    {
+        $html = render_add([
+            'recent' => [],
+            'ok' => false,
+            'error' => null,
+            'colors' => \Graffiti\MessageSanitizer::COLORS,
+        ]);
+
+        $this->assertStringContainsString('page-sprays', $html);
+        $this->assertStringContainsString('page-spray--left', $html);
+        $this->assertStringContainsString('page-spray--right', $html);
+        $this->assertStringContainsString('page-spray--lower', $html);
+        $this->assertStringContainsString('spray-svg', $html);
+        $this->assertStringContainsString('id="spray-burst"', $html);
+        $this->assertStringContainsString('fill:var(--spray-s1)', $html);
+        $this->assertStringContainsString('viewBox="0 0 780 896"', $html);
+        $this->assertStringContainsString('aria-hidden="true"', $html);
+    }
+
     public function test_add_view_applies_color_and_bold_css_class(): void
     {
         $html = render_add([
