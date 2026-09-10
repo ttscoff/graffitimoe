@@ -173,6 +173,10 @@ final class MessageRepository
         // deferred lock beginTransaction() would use, so a second writer
         // fails fast on the BEGIN itself (as a normal PDOException we let
         // propagate) rather than racing us between the read and write below.
+        //
+        // Commit/rollback via exec() too: PHP ≤8.3 PDO_SQLite does not sync
+        // inTransaction() for transactions opened with exec('BEGIN …'), so
+        // commit()/rollBack() throw "There is no active transaction" there.
         $this->pdo->exec('BEGIN IMMEDIATE');
         try {
             $check = $this->pdo->prepare(
@@ -197,7 +201,7 @@ final class MessageRepository
                         'UPDATE messages SET flag_count = :c WHERE id = :id'
                     )->execute([':c' => $next, ':id' => $messageId]);
                 }
-                $this->pdo->commit();
+                $this->pdo->exec('COMMIT');
                 return 'unflagged';
             }
 
@@ -220,7 +224,7 @@ final class MessageRepository
                 // This IP already has a flag row (inserted concurrently
                 // before we took the write lock, or a stale read). Treat it
                 // as an already-flagged no-op rather than an error.
-                $this->pdo->rollBack();
+                $this->pdo->exec('ROLLBACK');
                 return 'flagged';
             }
 
@@ -237,11 +241,13 @@ final class MessageRepository
                     'UPDATE messages SET flag_count = :c WHERE id = :id'
                 )->execute([':c' => $next, ':id' => $messageId]);
             }
-            $this->pdo->commit();
+            $this->pdo->exec('COMMIT');
             return 'flagged';
         } catch (\Throwable $e) {
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
+            try {
+                $this->pdo->exec('ROLLBACK');
+            } catch (\Throwable) {
+                // Already rolled back or no active transaction.
             }
             throw $e;
         }

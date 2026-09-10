@@ -6,7 +6,7 @@ graffiti.moe — a PHP/SQLite "graffiti wall": browsers compose messages on `/ad
 
 ### Requires PHP 8.4+ (not just 8.1)
 
-`composer.json` declares `php >=8.1`, but the test suite only passes on **PHP 8.4+**. `src/MessageRepository.php` starts write transactions with a raw `$pdo->exec('BEGIN IMMEDIATE')` and later calls `$pdo->commit()`. Only PHP 8.4's PDO_SQLite syncs `inTransaction()` state for transactions opened via `exec()`, so `commit()` succeeds. On PHP 8.3 and earlier, 9 `MessageRepositoryTest` cases fail with `PDOException: There is no active transaction`. The cloud VM snapshot has PHP 8.4 installed and selected via `update-alternatives --set php /usr/bin/php8.4`; keep using it. Do not "fix" the transaction code — it is correct for the target runtime.
+`composer.json` declares `php >=8.1`, but the test suite only passes on **PHP 8.4+** for unrelated PDO edge cases in older snapshots. Prefer PHP 8.4+ locally. `MessageRepository::toggleCommunityFlag` starts write transactions with `$pdo->exec('BEGIN IMMEDIATE')` and ends them with `$pdo->exec('COMMIT'|'ROLLBACK')` so Dreamhost (often PHP 8.2/8.3) does not hit `PDOException: There is no active transaction` from `commit()` after an `exec()`-opened transaction. The cloud VM snapshot has PHP 8.4 installed and selected via `update-alternatives --set php /usr/bin/php8.4`; keep using it.
 
 ### Service (single process)
 
